@@ -876,7 +876,7 @@ function stepViewer(d) {
   if (next) openViewer(next);
 }
 function setScale(s) {
-  scale = Math.min(12, Math.max(0.05, s));
+  scale = Math.min(32, Math.max(0.05, s));
   if (scale <= fitScale() * 1.01) { tx = 0; ty = 0; }
   applyTransform();
   updateZoomLabel();
