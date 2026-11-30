@@ -266,6 +266,7 @@
     <div class="vname" id="viewerName"></div>
     <div class="vinfo" id="viewerInfo"></div>
     <div class="spacer"></div>
+    <button class="btn" id="slideshowBtn" title="スライドショー">▶</button>
     <button class="btn" id="zoomOutBtn">−</button>
     <button class="btn" id="zoomResetBtn">100%</button>
     <button class="btn" id="zoomInBtn">＋</button>
@@ -850,7 +851,20 @@ async function openViewer(item) {
   viewerImg.onload = () => { scale = fitScale(); tx = 0; ty = 0; applyTransform(); updateZoomLabel(); };
   if (viewerImg.complete && viewerImg.naturalWidth) viewerImg.onload();
 }
+/* ---------- スライドショー（3秒ごとに次へ、ループ） ---------- */
+let slideTimer = null;
+function stopSlideshow() {
+  if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+  $('slideshowBtn').textContent = '▶';
+}
+function toggleSlideshow() {
+  if (slideTimer) { stopSlideshow(); return; }
+  if (!viewItem || visibleItems.length < 2) return;
+  slideTimer = setInterval(() => stepViewer(1), 3000);
+  $('slideshowBtn').textContent = '⏸';
+}
 function closeViewer() {
+  stopSlideshow();
   viewer.classList.remove('open');
   viewItem = null;
 }
@@ -891,9 +905,10 @@ $('viewerDl').addEventListener('click', e => {
   if (viewItem) downloadItem(viewItem);
 });
 $('viewerClose').addEventListener('click', closeViewer);
-$('prevBtn').addEventListener('click', () => stepViewer(-1));
-$('nextBtn').addEventListener('click', () => stepViewer(1));
+$('prevBtn').addEventListener('click', () => { stopSlideshow(); stepViewer(-1); });
+$('nextBtn').addEventListener('click', () => { stopSlideshow(); stepViewer(1); });
 $('viewerDownload').addEventListener('click', () => { if (viewItem) downloadItem(viewItem); });
+$('slideshowBtn').addEventListener('click', toggleSlideshow);
 $('zoomInBtn').addEventListener('click', () => setScale(scale * 1.25));
 $('zoomOutBtn').addEventListener('click', () => setScale(scale / 1.25));
 $('zoomResetBtn').addEventListener('click', () => { scale = fitScale(); tx = 0; ty = 0; applyTransform(); updateZoomLabel(); });
@@ -928,8 +943,8 @@ stage.addEventListener('pointerup', () => { panning = false; });
 window.addEventListener('keydown', e => {
   if (!viewer.classList.contains('open')) return;
   if (e.key === 'Escape') closeViewer();
-  else if (e.key === 'ArrowRight') stepViewer(1);
-  else if (e.key === 'ArrowLeft') stepViewer(-1);
+  else if (e.key === 'ArrowRight') { stopSlideshow(); stepViewer(1); }
+  else if (e.key === 'ArrowLeft') { stopSlideshow(); stepViewer(-1); }
 });
 
 /* ---------- 初期状態ではフォルダ選択ダイアログを出す ---------- */
