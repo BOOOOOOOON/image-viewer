@@ -114,7 +114,7 @@
   /* サムネイルグリッド */
   #grid {
     display: grid; gap: 12px; padding: 16px; align-items: start;
-    grid-template-columns: repeat(auto-fill, minmax(var(--thumb, 180px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--thumb, 500px), 1fr));
   }
   .card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -235,7 +235,7 @@
     <button class="btn" id="folderBtn" title="フォルダを開く">📁 フォルダ</button>
     <button class="btn" id="favBtn" title="お気に入り">★ お気に入り</button>
     <span class="sizelabel">サイズ</span>
-    <input type="range" id="sizeRange" min="110" max="500" value="180" title="サムネイルの大きさ">
+    <input type="range" id="sizeRange" min="110" max="500" value="500" title="サムネイルの大きさ">
     <button class="btn" id="clearBtn" title="全部閉じる" disabled>✕ 全部閉じる</button>
   </div>
 </header>
@@ -819,6 +819,7 @@ clearBtn.addEventListener('click', () => {
 $('sizeRange').addEventListener('input', e => {
   grid.style.setProperty('--thumb', e.target.value + 'px');
 });
+grid.style.setProperty('--thumb', $('sizeRange').value + 'px');
 
 /* ---------- 拡大ビューア ---------- */
 let viewItem = null, scale = 1, tx = 0, ty = 0;
